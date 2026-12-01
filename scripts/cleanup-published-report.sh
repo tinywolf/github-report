@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # 초안의 보관 가능 여부를 확인하고, 발행 후 리포트를 연도별로 보관하며 검증용 원본을 삭제한다.
-# run.sh가 전달한 초안 경로만 처리해 다른 파일을 정리하지 않도록 한다.
+# generate-report.sh가 전달한 초안 경로만 처리해 다른 파일을 정리하지 않도록 한다.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 draft_dir="$ROOT_DIR/weekly-trend-draft"

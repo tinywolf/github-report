@@ -46,7 +46,7 @@ docker run -it --rm \
 
 ## 리포트 검증
 
-생성 과정과 `run.sh`의 사용자 승인 직전에 같은 검증기를 실행합니다. 검증에 실패하면 종료 코드 1을 반환하며, 사용자에게 발행 여부를 묻지 않고 파이프라인을 중단합니다.
+생성 과정과 `generate-report.sh`의 사용자 승인 직전에 같은 검증기를 실행합니다. 검증에 실패하면 종료 코드 1을 반환하며, 사용자에게 발행 여부를 묻지 않고 파이프라인을 중단합니다.
 
 ```bash
 npm run validate:weekly-report
@@ -60,19 +60,19 @@ node scripts/validate-weekly-report.js \
   --source weekly-trend-draft/yyyy-mm-dd.source.html
 ```
 
-## run.sh 로 전체 파이프라인 실행
+## generate-report.sh로 전체 파이프라인 실행
 로컬에서 전체 프로세스(생성 → 검증 → 사용자 검토 → 전송 → 정리)를 한 번에 실행합니다. 내부적으로 Docker를 사용하여 리포트를 생성합니다.
 - 필수: Node.js 22, Codex CLI, `AGIT_WEBHOOK`(Agit 웹훅) 환경 변수.
-- 인증: `.env`에 `OPENAI_API_KEY`를 넣거나, 키가 없으면 `run.sh`가 자동으로 `~/.codex/auth.json` 파일만 읽기 전용으로 마운트해 실행합니다.
+- 인증: `.env`에 `OPENAI_API_KEY`를 넣거나, 키가 없으면 `generate-report.sh`가 자동으로 `~/.codex/auth.json` 파일만 읽기 전용으로 마운트해 실행합니다.
 - 모델: `.env` 또는 실행 환경에 `CODEX_MODEL`을 지정합니다. 비워두면 Codex SDK가 모델을 선택합니다. 리포트와 세션 사용량 콘솔 출력에는 `ccusage`가 집계한 모델명과 설정된 추론 수준을 기록하고, 토큰 수와 비용(USD)은 콘솔에만 출력합니다. 조회에 실패하면 `확인 불가`로 표시합니다.
 - 추론 수준: 기본적으로 선택한 모델의 기본값을 사용합니다. 명시하려면 `.env` 또는 실행 환경에 `CODEX_REASONING_EFFORT`를 지정하세요(예: `medium`).
 - 실행:
 ```bash
-./run.sh
+./generate-report.sh
 ```
 - 동작:
   1. **리포트 생성**: **Docker 컨테이너**가 실행되어 주간 트렌드 리포트와 수집 원본을 생성합니다. Codex SDK가 네트워크 접근과 `danger-full-access` 샌드박스 모드로 실행됩니다.
-  2. **최종 검증**: `run.sh`가 생성된 리포트와 수집 원본을 다시 검증합니다. 실패하면 사용자 입력 없이 종료합니다.
+  2. **최종 검증**: `generate-report.sh`가 생성된 리포트와 수집 원본을 다시 검증합니다. 실패하면 사용자 입력 없이 종료합니다.
   3. **사용자 승인**: 검증이 통과하면 결과를 확인하고 계속 진행할지(`y/n`) 결정합니다.
   4. **발행**: 사용자가 승인(`y`)하면 검증한 리포트 파일을 Agit 웹훅으로 전송합니다.
   5. **정리**: 발행 전에 같은 이름의 보관 파일이 없는지 확인합니다. 발행이 성공하면 리포트를 `weekly-trend/yyyy/yyyy-mm-dd.md`로 옮기고, 해당 날짜의 검증용 `.source.html`을 삭제합니다.
